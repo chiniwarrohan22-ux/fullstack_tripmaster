@@ -1,0 +1,21 @@
+{
+  "name": "tripmaster-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "make-admin": "node scripts/makeAdmin.js",
+    "test": "node --test tests/Booking.test.js tests/User.test.js tests/auth.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "google-auth-library": "^11.3.4",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.12"
+  }
+}
