@@ -10,14 +10,33 @@ import { assertAuthConfiguration } from "./middleware/auth.js";
 
 const app = express();
 
+const allowedOrigins = [
+  process.env.CLIENT_URL || "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : null,
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL || "http://localhost:5173", "http://127.0.0.1:5173"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
+app.use(async (req, res, next) => {
+  try {
+    assertAuthConfiguration();
+    await connectDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api", healthRoutes);
@@ -52,7 +71,7 @@ async function startServer() {
   try {
     assertAuthConfiguration();
     await connectDatabase();
-    app.listen(port, "127.0.0.1", () => {
+    app.listen(port, "0.0.0.0", () => {
       console.log(`TripMaster API listening on port ${port}`);
     });
   } catch (error) {
@@ -61,4 +80,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (process.env.VERCEL !== "1") {
+  startServer();
+}
+
+export default app;

@@ -136,12 +136,67 @@ a {
 .hero-image {
   object-fit: cover;
   object-position: center 54%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease-in-out;
+  cursor: pointer;
+}
+
+.hero-image.is-active {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .hero-overlay {
   background:
     linear-gradient(90deg, rgb(13 45 38 / 88%) 0%, rgb(13 45 38 / 68%) 43%, rgb(13 45 38 / 8%) 100%),
     linear-gradient(0deg, rgb(12 38 32 / 32%), transparent 48%);
+}
+
+.hero-dots {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 1.35rem;
+  display: flex;
+  gap: 0.55rem;
+  transform: translateX(-50%);
+}
+
+.hero-dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 35%);
+  cursor: pointer;
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.hero-dots button.is-active {
+  width: 28px;
+  background: #fff;
+}
+
+.hero-credit {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(19 50 42 / 42%);
+  color: #fff;
+  font-size: 0.68rem;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+}
+
+.hero-credit:hover {
+  background: rgb(19 50 42 / 72%);
 }
 
 .hero-content {

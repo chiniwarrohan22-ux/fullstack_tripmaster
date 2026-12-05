@@ -142,10 +142,42 @@ const travelPackages = [
   },
 ];
 
+const heroSlides = [
+  {
+    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Annapurna_Massif-IMG_5221-Pano.jpg/1920px-Annapurna_Massif-IMG_5221-Pano.jpg",
+    alt: "Annapurna Base Camp beneath the Himalayas in Nepal",
+    credit: "Photo by Bijay Chaurasia · CC BY-SA 4.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Annapurna_Massif-IMG_5221-Pano.jpg",
+  },
+  {
+    src: "https://upload.wikimedia.org/wikipedia/commons/f/f3/Dashashwamedh_Ghat_in_Varanasi.jpg",
+    alt: "Dashashwamedh Ghat in Kashi (Varanasi), India",
+    credit: "Photo by Maskaravivek · CC BY-SA 3.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Dashashwamedh_Ghat_in_Varanasi.jpg",
+  },
+  {
+    src: "https://upload.wikimedia.org/wikipedia/commons/3/31/Pangong_Tso%2C_Ladakh_2016_June.jpg",
+    alt: "Pangong Tso lake and mountains in Ladakh, India",
+    credit: "Photo by Vimal Chaunkaria · CC BY-SA 4.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Pangong_Tso,_Ladakh_2016_June.jpg",
+  },
+  {
+    src: "https://upload.wikimedia.org/wikipedia/commons/4/44/Beautiful_Sunrise_view.jpg",
+    alt: "Sunrise over Kanyakumari beach in southern India",
+    credit: "Photo by Elavarasi Srinivasan · CC BY-SA 4.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Beautiful_Sunrise_view.jpg",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=2000&q=85",
+    alt: "Pink sandstone fort architecture in Rajasthan, India",
+  },
+];
+
 function App() {
   const [currentHash, setCurrentHash] = useState(window.location.hash || "#home");
   const [bookingRefreshKey, setBookingRefreshKey] = useState(0);
   const [logoutError, setLogoutError] = useState("");
+  const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const { user, isLoading, authError, logout } = useAuth();
 
   useEffect(() => {
@@ -155,6 +187,14 @@ function App() {
 
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    const slideTimer = window.setInterval(() => {
+      setCurrentHeroSlide((slide) => (slide + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(slideTimer);
   }, []);
 
   const handleAuthSuccess = useCallback(() => {
@@ -237,11 +277,18 @@ function App() {
           </p>
         )}
         <section className="hero" id="home" aria-labelledby="hero-title">
-          <img
-            className="hero-image"
-            src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2000&q=85"
-            alt="A mountain lake surrounded by green hills"
-          />
+          {heroSlides.map((slide, index) => (
+            <img
+              key={slide.src}
+              className={`hero-image${index === currentHeroSlide ? " is-active" : ""}`}
+              src={slide.src}
+              alt={slide.alt}
+              aria-hidden={index !== currentHeroSlide}
+              onClick={() =>
+                setCurrentHeroSlide((slideIndex) => (slideIndex + 1) % heroSlides.length)
+              }
+            />
+          ))}
           <div className="hero-overlay" />
           <div className="hero-content">
             <p className="hero-eyebrow">
@@ -277,6 +324,28 @@ function App() {
               <strong>Room for wonder</strong>
               <small>Where will you go next?</small>
             </span>
+          </div>
+          {heroSlides[currentHeroSlide].credit && (
+            <a
+              className="hero-credit"
+              href={heroSlides[currentHeroSlide].creditUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {heroSlides[currentHeroSlide].credit}
+            </a>
+          )}
+          <div className="hero-dots" aria-label="Choose a hero image">
+            {heroSlides.map((slide, index) => (
+              <button
+                key={slide.src}
+                type="button"
+                className={index === currentHeroSlide ? "is-active" : ""}
+                aria-label={`Show slide ${index + 1}: ${slide.alt}`}
+                aria-current={index === currentHeroSlide ? "true" : undefined}
+                onClick={() => setCurrentHeroSlide(index)}
+              />
+            ))}
           </div>
         </section>
 
